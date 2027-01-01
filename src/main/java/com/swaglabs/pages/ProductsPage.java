@@ -1,75 +1,89 @@
-
 package com.swaglabs.pages;
+
+import com.swaglabs.model.Product;
+import com.swaglabs.utils.PriceReader;
+import io.qameta.allure.Step;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ProductsPage extends BasePage {
 
-    private final By pageTitle = By.className("title");
-    private final By productItems = By.className("inventory_item");
-    private final By productNames = By.className("inventory_item_name");
-    private final By productPrices = By.className("inventory_item_price");
-    private final By sortDropdown = By.className("product_sort_container");
+    private final By productItems =
+            By.className("inventory_item");
+
+    private final By productName =
+            By.className("inventory_item_name");
+
+    private final By productPrice =
+            By.className("inventory_item_price");
+
+    private final By sortDropdown =
+            By.className("product_sort_container");
+
+    private final By productImages =
+            By.cssSelector(".inventory_item_img img");
 
     public ProductsPage(WebDriver driver) {
         super(driver);
     }
 
-    public String getPageTitle() {
-        return text(pageTitle);
-    }
+    @Step("Read all products from the catalog")
+    public List<Product> getProducts() {
 
-    public int getProductCount() {
-        return wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(productItems)
-        ).size();
-    }
-
-    public List<String> getProductNames() {
-
-        List<WebElement> elements = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(productNames)
+        List<WebElement> cards = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                        productItems)
         );
 
-        List<String> names = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
 
-        for (WebElement element : elements) {
-            names.add(element.getText());
+        for (WebElement card : cards) {
+
+            String name = card.findElement(productName).getText();
+
+            double price = PriceReader.read(
+                    card.findElement(productPrice).getText()
+            );
+
+            products.add(new Product(name, price));
         }
 
-        return names;
+        return products;
     }
 
-    public List<Double> getProductPrices() {
-
-        List<WebElement> elements = wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(productPrices)
-        );
-
-        List<Double> prices = new ArrayList<>();
-
-        for (WebElement element : elements) {
-            String price = element.getText().replace("$", "");
-            prices.add(Double.parseDouble(price));
-        }
-
-        return prices;
-    }
-
-    public void sortProducts(String option) {
+    @Step("Sort products by {visibleText}")
+    public void sortBy(String visibleText) {
 
         WebElement dropdown = wait.until(
                 ExpectedConditions.elementToBeClickable(sortDropdown)
         );
 
         Select select = new Select(dropdown);
-        select.selectByVisibleText(option);
+
+        select.selectByVisibleText(visibleText);
+    }
+
+    @Step("Read all product image sources")
+    public List<String> getImageSources() {
+
+        List<WebElement> images = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                        productImages)
+        );
+
+        List<String> sources = new ArrayList<>();
+
+        for (WebElement image : images) {
+            sources.add(image.getAttribute("src"));
+        }
+
+        return sources;
     }
 }

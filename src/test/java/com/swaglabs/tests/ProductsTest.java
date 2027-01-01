@@ -1,171 +1,179 @@
-
 package com.swaglabs.tests;
 
 import com.swaglabs.base.BaseTest;
+import com.swaglabs.data.TestData;
+import com.swaglabs.model.Product;
 import com.swaglabs.pages.LoginPage;
 import com.swaglabs.pages.ProductsPage;
-import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.ArrayList;
-import java.util.Collections;
 
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Feature("Products")
 public class ProductsTest extends BaseTest {
 
-    private ProductsPage productsPage;
+    @Severity(SeverityLevel.CRITICAL)
+    @Test(
+            groups = "smoke",
+            description = "Verify catalog product names and prices"
+    )
+    public void catalogMatches() {
 
-    @BeforeMethod
-    public void loginBeforeTest() {
+        ProductsPage productsPage =
+                new LoginPage(getDriver())
+                        .loginAs(TestData.STANDARD_USER);
 
-        LoginPage loginPage = new LoginPage(getDriver());
+        List<Product> products = productsPage.getProducts();
 
-        loginPage.login("standard_user", "secret_sauce");
+        SoftAssert softAssert = new SoftAssert();
 
-        productsPage = new ProductsPage(getDriver());
-    }
-
-    @Test
-    public void testProductCount() {
-
-        Assert.assertEquals(
-                productsPage.getProductCount(),
-                6,
-                "Incorrect number of products displayed"
-        );
-    }
-
-    @Test
-    public void testProductNames() {
-
-        List<String> expectedNames = List.of(
-                "Sauce Labs Backpack",
-                "Sauce Labs Bike Light",
-                "Sauce Labs Bolt T-Shirt",
-                "Sauce Labs Fleece Jacket",
-                "Sauce Labs Onesie",
-                "Test.allTheThings() T-Shirt (Red)"
+        softAssert.assertEquals(
+                products.size(),
+                TestData.EXPECTED_PRODUCT_COUNT,
+                "Incorrect number of products"
         );
 
-        List<String> actualNames = productsPage.getProductNames();
+        Set<String> actualNames = new HashSet<>();
 
-        Assert.assertEqualsNoOrder(
-                actualNames.toArray(),
-                expectedNames.toArray(),
-                "Product names do not match"
-        );
-    }
+        for (Product product : products) {
 
-    @Test
-    public void testProductPrices() {
+            actualNames.add(product.getName());
 
-        Map<String, Double> expectedProducts = Map.of(
-                "Sauce Labs Backpack", 29.99,
-                "Sauce Labs Bike Light", 9.99,
-                "Sauce Labs Bolt T-Shirt", 15.99,
-                "Sauce Labs Fleece Jacket", 49.99,
-                "Sauce Labs Onesie", 7.99,
-                "Test.allTheThings() T-Shirt (Red)", 15.99
-        );
+            Double expectedPrice =
+                    TestData.EXPECTED_PRODUCTS.get(product.getName());
 
-        List<String> actualNames = productsPage.getProductNames();
-        List<Double> actualPrices = productsPage.getProductPrices();
-
-        Assert.assertEquals(actualNames.size(), actualPrices.size());
-
-        Map<String, Double> actualProducts = new HashMap<>();
-
-        for (int i = 0; i < actualNames.size(); i++) {
-            actualProducts.put(
-                    actualNames.get(i),
-                    actualPrices.get(i)
+            softAssert.assertNotNull(
+                    expectedPrice,
+                    "Unexpected product: " + product.getName()
             );
+
+            if (expectedPrice != null) {
+
+                softAssert.assertEquals(
+                        product.getPrice(),
+                        expectedPrice.doubleValue(),
+                        "Incorrect price for " + product.getName()
+                );
+            }
         }
+
+        softAssert.assertEquals(
+                actualNames,
+                TestData.EXPECTED_PRODUCTS.keySet(),
+                "Catalog product names do not match"
+        );
+
+        softAssert.assertAll();
+    }
+
+    @Severity(SeverityLevel.NORMAL)
+    @Test(
+            groups = "regression",
+            dataProvider = "sortingData",
+            dataProviderClass = TestData.class,
+            description = "Verify product sorting"
+    )
+    public void sorting(String option) {
+
+        ProductsPage productsPage =
+                new LoginPage(getDriver())
+                        .loginAs(TestData.STANDARD_USER);
+
+        productsPage.sortBy(option);
+
+        List<Product> actualProducts =
+                productsPage.getProducts();
+
+        List<Product> expectedProducts =
+                new ArrayList<>(actualProducts);
+
+        Comparator<Product> comparator;
+
+        switch (option) {
+
+            case TestData.NAME_ASC:
+                comparator =
+                        Comparator.comparing(Product::getName);
+                break;
+
+            case TestData.NAME_DESC:
+                comparator =
+                        Comparator.comparing(Product::getName)
+                                .reversed();
+                break;
+
+            case TestData.PRICE_ASC:
+                comparator =
+                        Comparator.comparingDouble(Product::getPrice);
+                break;
+
+            case TestData.PRICE_DESC:
+                comparator =
+                        Comparator.comparingDouble(Product::getPrice)
+                                .reversed();
+                break;
+
+            default:
+                throw new IllegalArgumentException(
+                        "Unknown sorting option: " + option
+                );
+        }
+
+        expectedProducts.sort(comparator);
 
         Assert.assertEquals(
                 actualProducts,
                 expectedProducts,
-                "Product prices do not match"
+                "Incorrect sorting for: " + option
         );
     }
 
-    @Test
-    public void testSortNamesAscending() {
+    @Severity(SeverityLevel.MINOR)
+    @Test(
+            groups = "regression",
+            dataProvider = "imageUsers",
+            dataProviderClass = TestData.class,
+            description = "Verify that every product has a unique image"
+    )
+    public void productImages(String user) {
 
-        productsPage.sortProducts("Name (Z to A)");
+        ProductsPage productsPage =
+                new LoginPage(getDriver()).loginAs(user);
 
-        List<String> expectedNames =
-                new ArrayList<>(productsPage.getProductNames());
+        List<String> sources =
+                productsPage.getImageSources();
 
-        Collections.sort(expectedNames);
+        SoftAssert softAssert = new SoftAssert();
 
-        productsPage.sortProducts("Name (A to Z)");
-
-        List<String> actualNames = productsPage.getProductNames();
-
-        Assert.assertEquals(
-                actualNames,
-                expectedNames,
-                "Products are not sorted from A to Z"
+        softAssert.assertEquals(
+                sources.size(),
+                TestData.EXPECTED_PRODUCT_COUNT,
+                "Incorrect number of images for user: " + user
         );
-    }
 
-    @Test
-    public void testSortNamesDescending() {
+        Set<String> uniqueSources = new HashSet<>();
 
-        List<String> expectedNames =
-                new ArrayList<>(productsPage.getProductNames());
+        for (String source : sources) {
 
-        expectedNames.sort(Collections.reverseOrder());
+            softAssert.assertTrue(
+                    uniqueSources.add(source),
+                    "User: " + user
+                            + " has repeated image source: "
+                            + source
+            );
+        }
 
-        productsPage.sortProducts("Name (Z to A)");
-
-        List<String> actualNames = productsPage.getProductNames();
-
-        Assert.assertEquals(
-                actualNames,
-                expectedNames,
-                "Products are not sorted from Z to A"
-        );
-    }
-
-    @Test
-    public void testSortPricesAscending() {
-
-        List<Double> expectedPrices =
-                new ArrayList<>(productsPage.getProductPrices());
-
-        Collections.sort(expectedPrices);
-
-        productsPage.sortProducts("Price (low to high)");
-
-        List<Double> actualPrices = productsPage.getProductPrices();
-
-        Assert.assertEquals(
-                actualPrices,
-                expectedPrices,
-                "Prices are not sorted from low to high"
-        );
-    }
-
-    @Test
-    public void testSortPricesDescending() {
-
-        List<Double> expectedPrices =
-                new ArrayList<>(productsPage.getProductPrices());
-
-        expectedPrices.sort(Collections.reverseOrder());
-
-        productsPage.sortProducts("Price (high to low)");
-
-        List<Double> actualPrices = productsPage.getProductPrices();
-
-        Assert.assertEquals(
-                actualPrices,
-                expectedPrices,
-                "Prices are not sorted from high to low"
-        );
+        softAssert.assertAll();
     }
 }

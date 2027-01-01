@@ -2,6 +2,7 @@ package com.swaglabs.data;
 
 import com.swaglabs.config.Config;
 import org.testng.annotations.DataProvider;
+import java.util.Map;
 
 public class TestData {
 
@@ -27,4 +28,44 @@ public class TestData {
                         "Epic sadface: Sorry, this user has been locked out."}
         };
     }
+
+    public static final int EXPECTED_PRODUCT_COUNT = 6;
+
+    public static final String PROBLEM_USER = "problem_user";
+
+    public static final Map<String, Double> EXPECTED_PRODUCTS =
+            Map.of(
+                    "Sauce Labs Backpack", 29.99,
+                    "Sauce Labs Bike Light", 9.99,
+                    "Sauce Labs Bolt T-Shirt", 15.99,
+                    "Sauce Labs Fleece Jacket", 49.99,
+                    "Sauce Labs Onesie", 7.99,
+                    "Test.allTheThings() T-Shirt (Red)", 15.99
+            );
+
+    public static final String NAME_ASC = "Name (A to Z)";
+    public static final String NAME_DESC = "Name (Z to A)";
+    public static final String PRICE_ASC = "Price (low to high)";
+    public static final String PRICE_DESC = "Price (high to low)";
+
+    @DataProvider(name = "sortingData", parallel = true)
+    public static Object[][] sortingData() {
+
+        return new Object[][] {
+                {NAME_ASC},
+                {NAME_DESC},
+                {PRICE_ASC},
+                {PRICE_DESC}
+        };
+    }
+
+    @DataProvider(name = "imageUsers", parallel = true)
+    public static Object[][] imageUsers() {
+
+        return new Object[][] {
+                {STANDARD_USER},
+                {PROBLEM_USER}
+        };
+    }
+
 }
