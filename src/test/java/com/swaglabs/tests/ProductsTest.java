@@ -20,11 +20,11 @@ public class ProductsTest extends BaseTest {
     @BeforeMethod
     public void loginBeforeTest() {
 
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
 
         loginPage.login("standard_user", "secret_sauce");
 
-        productsPage = new ProductsPage(driver);
+        productsPage = new ProductsPage(getDriver());
     }
 
     @Test

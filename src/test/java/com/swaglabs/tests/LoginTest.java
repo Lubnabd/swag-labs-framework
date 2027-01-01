@@ -13,11 +13,11 @@ public class LoginTest extends BaseTest {
     @Test
     public void testSuccessfulLogin() {
 
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
 
         loginPage.login("standard_user", "secret_sauce");
 
-        ProductsPage productsPage = new ProductsPage(driver);
+        ProductsPage productsPage = new ProductsPage(getDriver());
 
         Assert.assertEquals(
                 productsPage.getPageTitle(),
@@ -50,7 +50,7 @@ public class LoginTest extends BaseTest {
                                  String password,
                                  String expectedError) {
 
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
 
         loginPage.login(username, password);
 

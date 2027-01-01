@@ -10,7 +10,7 @@ public class FoundationTest extends BaseTest {
     public void verifyBrowserLaunch() {
 
         Assert.assertEquals(
-                driver.getTitle(),
+                getDriver().getTitle(),
                 "Swag Labs"
         );
     }

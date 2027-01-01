@@ -1,36 +1,27 @@
+
 package com.swaglabs.pages;
 
+import com.swaglabs.config.Config;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import com.swaglabs.utils.ConfigReader;
 
 public class BasePage {
 
-    protected WebDriver driver;
-    protected WebDriverWait wait;
+    protected final WebDriver getDriver;
+    protected final WebDriverWait wait;
 
     public BasePage(WebDriver driver) {
-
-        this.driver = driver;
+        this.getDriver = driver;
 
         this.wait = new WebDriverWait(
                 driver,
-                Duration.ofSeconds(
-                        Long.parseLong(
-                                ConfigReader.getProperty("explicitWait")
-                        )
-                )
-        );
-    }
-
-    protected WebElement findElement(By locator) {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)
+                Duration.ofSeconds(Config.TIMEOUT_SECONDS)
         );
     }
 
@@ -40,13 +31,28 @@ public class BasePage {
         ).click();
     }
 
-    protected void type(By locator, String text) {
-        WebElement element = findElement(locator);
+    protected void type(By locator, String value) {
+        WebElement element = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        );
+
         element.clear();
-        element.sendKeys(text);
+        element.sendKeys(value);
     }
 
-    protected String getText(By locator) {
-        return findElement(locator).getText();
+    protected String text(By locator) {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        ).getText();
+    }
+
+    protected boolean isVisible(By locator) {
+        try {
+            return wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(locator)
+            ).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 }

@@ -23,7 +23,7 @@ public class ProductsPage extends BasePage {
     }
 
     public String getPageTitle() {
-        return getText(pageTitle);
+        return text(pageTitle);
     }
 
     public int getProductCount() {

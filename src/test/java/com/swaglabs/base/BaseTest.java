@@ -1,31 +1,38 @@
+
 package com.swaglabs.base;
 
+import com.swaglabs.config.Config;
 import com.swaglabs.factory.DriverFactory;
-import com.swaglabs.utils.ConfigReader;
-
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.AfterMethod;
 
 public class BaseTest {
 
-    protected WebDriver driver;
+    private final ThreadLocal<WebDriver> driver =
+            new ThreadLocal<>();
+
+    public WebDriver getDriver() {
+        return driver.get();
+    }
 
     @BeforeMethod
     public void setUp() {
 
-        driver = DriverFactory.createDriver();
+        driver.set(DriverFactory.createDriver());
 
-        driver.get(
-                ConfigReader.getProperty("baseUrl")
-        );
+        getDriver().get(Config.BASE_URL);
     }
 
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
 
-        if (driver != null) {
-            driver.quit();
+        try {
+            if (getDriver() != null) {
+                getDriver().quit();
+            }
+        } finally {
+            driver.remove();
         }
     }
 }
