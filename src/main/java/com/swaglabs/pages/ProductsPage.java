@@ -12,6 +12,7 @@ import org.openqa.selenium.support.ui.Select;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.openqa.selenium.NoSuchElementException;
 
 public class ProductsPage extends BasePage {
 
@@ -29,6 +30,15 @@ public class ProductsPage extends BasePage {
 
     private final By productImages =
             By.cssSelector(".inventory_item_img img");
+
+    private final By addToCartButton =
+            By.cssSelector("button[data-test^='add-to-cart']");
+
+    private final By cartBadge =
+            By.className("shopping_cart_badge");
+
+    private final By cartLink =
+            By.className("shopping_cart_link");
 
     public ProductsPage(WebDriver driver) {
         super(driver);
@@ -85,5 +95,58 @@ public class ProductsPage extends BasePage {
         }
 
         return sources;
+    }
+
+
+    @Step("Add {name} to the shopping cart")
+    public void addToCart(String name) {
+
+        List<WebElement> cards = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                        productItems)
+        );
+
+        for (WebElement card : cards) {
+
+            String currentName =
+                    card.findElement(productName).getText();
+
+            if (currentName.equals(name)) {
+
+                WebElement button =
+                        card.findElement(addToCartButton);
+
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(button)
+                ).click();
+
+                return;
+            }
+        }
+
+        throw new NoSuchElementException(
+                "Product not found: " + name
+        );
+    }
+
+    @Step("Read shopping cart badge count")
+    public int getCartBadgeCount() {
+
+        List<WebElement> badges =
+                driver.findElements(cartBadge);
+
+        if (badges.isEmpty()) {
+            return 0;
+        }
+
+        return Integer.parseInt(text(cartBadge));
+    }
+
+    @Step("Open the shopping cart")
+    public CartPage openCart() {
+
+        click(cartLink);
+
+        return new CartPage(driver);
     }
 }

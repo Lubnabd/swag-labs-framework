@@ -10,6 +10,19 @@ public class TestData {
 
     public static final String INVENTORY_URL = "inventory.html";
 
+    public static final String BACKPACK =
+            "Sauce Labs Backpack";
+
+    public static final String BIKE_LIGHT =
+            "Sauce Labs Bike Light";
+
+    public static final String ONESIE =
+            "Sauce Labs Onesie";
+
+    public static final int CART_COUNT_BEFORE_REMOVAL = 3;
+
+    public static final int CART_COUNT_AFTER_REMOVAL = 2;
+
     @DataProvider(name = "loginErrors", parallel = true)
     public static Object[][] loginErrors() {
 
