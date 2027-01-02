@@ -3,6 +3,9 @@
 
 <suite name="Swag Labs Full Suite">
 
+    <listeners>
+        <listener class-name="com.swaglabs.listeners.FailureListener"/>
+    </listeners>
     <test name="Full Tests">
         <classes>
             <class name="com.swaglabs.tests.LoginTest"/>
