@@ -3,6 +3,9 @@
 
 <suite name="Swag Labs Smoke Suite">
 
+    <listeners>
+        <listener class-name="com.swaglabs.listeners.FailureListener"/>
+    </listeners>
     <test name="Smoke Tests">
 
         <groups>
