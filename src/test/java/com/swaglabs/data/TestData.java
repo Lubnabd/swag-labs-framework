@@ -81,4 +81,36 @@ public class TestData {
         };
     }
 
+    public static final String FIRST_NAME = "Sara";
+
+    public static final String LAST_NAME = "Ali";
+
+    public static final String POSTAL_CODE = "11118";
+
+    public static final String ORDER_CONFIRMATION =
+            "Thank you for your order!";
+
+    @DataProvider(name = "checkoutErrors", parallel = true)
+    public static Object[][] checkoutErrors() {
+
+        return new Object[][] {
+
+                {
+                        "", "", "",
+                        "Error: First Name is required"
+                },
+
+                {
+                        FIRST_NAME, "", "",
+                        "Error: Last Name is required"
+                },
+
+                {
+                        FIRST_NAME, LAST_NAME, "",
+                        "Error: Postal Code is required"
+                }
+        };
+    }
+
+
 }

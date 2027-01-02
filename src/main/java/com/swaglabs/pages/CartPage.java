@@ -94,4 +94,12 @@ public class CartPage extends BasePage {
 
         return new ProductsPage(driver);
     }
+
+    @Step("Proceed to checkout")
+    public CheckoutInfoPage checkout() {
+
+        click(checkoutButton);
+
+        return new CheckoutInfoPage(driver);
+    }
 }
