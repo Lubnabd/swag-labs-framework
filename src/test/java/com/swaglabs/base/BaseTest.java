@@ -16,7 +16,7 @@ public class BaseTest {
         return driver.get();
     }
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUp() {
 
         driver.set(DriverFactory.createDriver());
