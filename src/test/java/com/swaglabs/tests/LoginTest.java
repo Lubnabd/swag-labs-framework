@@ -2,61 +2,57 @@
 package com.swaglabs.tests;
 
 import com.swaglabs.base.BaseTest;
+import com.swaglabs.data.TestData;
 import com.swaglabs.pages.LoginPage;
-import com.swaglabs.pages.ProductsPage;
+
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import org.testng.annotations.DataProvider;
 
+@Feature("Login")
 public class LoginTest extends BaseTest {
 
-    @Test
-    public void testSuccessfulLogin() {
+    @Severity(SeverityLevel.BLOCKER)
+    @Test(
+            groups = "smoke",
+            description = "Verify successful login with valid credentials"
+    )
+    public void validLogin() {
 
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
 
-        loginPage.login("standard_user", "secret_sauce");
+        loginPage.loginAs(TestData.STANDARD_USER);
 
-        ProductsPage productsPage = new ProductsPage(driver);
-
-        Assert.assertEquals(
-                productsPage.getPageTitle(),
-                "Products"
+        Assert.assertTrue(
+                getDriver().getCurrentUrl()
+                        .contains(TestData.INVENTORY_URL),
+                "Successful login did not redirect to inventory page"
         );
     }
 
-    @DataProvider(name = "invalidLoginData")
-    public Object[][] invalidLoginData() {
-        return new Object[][] {
-                {"invalid_user", "wrong_password",
-                        "Epic sadface: Username and password do not match any user in this service"},
+    @Severity(SeverityLevel.CRITICAL)
+    @Test(
+            groups = "regression",
+            dataProvider = "loginErrors",
+            dataProviderClass = TestData.class,
+            description = "Verify error messages for invalid login credentials"
+    )
+    public void loginErrors(String username,
+                            String password,
+                            String expectedError) {
 
-                {"locked_out_user", "secret_sauce",
-                        "Epic sadface: Sorry, this user has been locked out."},
+        LoginPage loginPage = new LoginPage(getDriver());
 
-                {"", "secret_sauce",
-                        "Epic sadface: Username is required"},
-
-                {"standard_user", "",
-                        "Epic sadface: Password is required"},
-
-                {"", "",
-                        "Epic sadface: Username is required"}
-        };
-    }
-
-    @Test(dataProvider = "invalidLoginData")
-    public void testInvalidLogin(String username,
-                                 String password,
-                                 String expectedError) {
-
-        LoginPage loginPage = new LoginPage(driver);
-
-        loginPage.login(username, password);
+        String actualError =
+                loginPage.loginExpectingError(username, password);
 
         Assert.assertEquals(
-                loginPage.getErrorMessage(),
-                expectedError
+                actualError,
+                expectedError,
+                "Incorrect login error for user: " + username
         );
     }
 }

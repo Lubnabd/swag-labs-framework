@@ -1,34 +1,53 @@
 package com.swaglabs.factory;
 
-import com.swaglabs.utils.ConfigReader;
+import com.swaglabs.config.Config;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 
 public class DriverFactory {
 
     public static WebDriver createDriver() {
 
-        String browser = ConfigReader.getProperty("browser");
-
         WebDriver driver;
+
+        String browser = Config.browser();
+        boolean headless = Config.headless();
 
         switch (browser.toLowerCase()) {
 
             case "chrome":
-                driver = new ChromeDriver();
+                ChromeOptions chromeOptions = new ChromeOptions();
+
+                if (headless) {
+                    chromeOptions.addArguments("--headless=new");
+                }
+
+                driver = new ChromeDriver(chromeOptions);
                 break;
 
-            case "firefox":
-                driver = new FirefoxDriver();
+            case "edge":
+                EdgeOptions edgeOptions = new EdgeOptions();
+
+                if (headless) {
+                    edgeOptions.addArguments("--headless=new");
+                }
+
+                driver = new EdgeDriver(edgeOptions);
                 break;
 
             default:
                 throw new IllegalArgumentException(
-                        "Unsupported browser: " + browser);
+                        "Unsupported browser: " + browser
+                );
         }
 
-        driver.manage().window().maximize();
+        driver.manage().window().setSize(
+                new Dimension(1920, 1080)
+        );
 
         return driver;
     }
